@@ -53,3 +53,12 @@ Not verified:
 - Whether the synthesized swing motion is recognised by every instrument's gesture detector.
 - Menu / pointer navigation with a pad only, and the HOME Menu actually opening.
 - Real hardware.
+
+Copyright (c) 2026 quatric
+
+
+---
+
+## Contact
+
+- Discord: https://discord.gg/GDsUqK498S
