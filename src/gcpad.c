@@ -26,7 +26,7 @@ typedef unsigned short u16;
 typedef unsigned char u8;
 typedef signed char s8;
 
-#define R32(a) (*(volatile u32 *)(a))
+#define R32(a)    (*(volatile u32 *)(a))
 #define SI_OUT(c) (0xCD006400u + 0xC * (c))
 #define SI_INH(c) (0xCD006404u + 0xC * (c))
 #define SI_INL(c) (0xCD006408u + 0xC * (c))
@@ -35,27 +35,27 @@ typedef signed char s8;
 #define SI_SR     (0xCD006438u)
 
 /* Wii Remote button bits */
-#define WM_LEFT  0x0001
-#define WM_RIGHT 0x0002
-#define WM_DOWN  0x0004
-#define WM_UP    0x0008
-#define WM_PLUS  0x0010
-#define WM_TWO   0x0100
-#define WM_ONE   0x0200
-#define WM_B     0x0400
-#define WM_A     0x0800
-#define WM_MINUS 0x1000
-#define WM_HOME  0x8000
+#define WM_LEFT   0x0001
+#define WM_RIGHT  0x0002
+#define WM_DOWN   0x0004
+#define WM_UP     0x0008
+#define WM_PLUS   0x0010
+#define WM_TWO    0x0100
+#define WM_ONE    0x0200
+#define WM_B      0x0400
+#define WM_A      0x0800
+#define WM_MINUS  0x1000
+#define WM_HOME   0x8000
 
 struct ch {
-    u32 magic;   /* 0x00 */
+    u32 magic; /* 0x00 */
     u32 prev_hold;
-    s32 ptr_x, ptr_y;       /* IR pointer, thousandths of the screen */
-    u32 swing[2];           /* frames into the swing of each hand (0 = idle): [0] left/Nunchuk, [1] right/remote */
-    u32 prev_sh[2];         /* shoulder buttons last frame */
-    u32 src;                /* 0 nobody, 1 GameCube pad, 2 Classic Controller */
+    s32 ptr_x, ptr_y; /* IR pointer, thousandths of the screen */
+    u32 swing[2];     /* frames into the swing of each hand (0 = idle): [0] left/Nunchuk, [1] right/remote */
+    u32 prev_sh[2];   /* shoulder buttons last frame */
+    u32 src;          /* 0 nobody, 1 GameCube pad, 2 Classic Controller */
     u32 frames;
-    float last[2][3];       /* last acceleration written for each hand */
+    float last[2][3]; /* last acceleration written for each hand */
     u32 norep;
     u32 last_h, last_l;
     float last_mag[2];
@@ -63,10 +63,10 @@ struct ch {
 struct gl {
     u32 probe_tb, poll_tb, busy_tb, rr;
 };
-#define CH(c) ((volatile struct ch *)(STATE + 0x60 * (c)))
-#define GL ((volatile struct gl *)(STATE + 0x180))
-#define SHOULDER_SWING 40    /* analog trigger value that counts as a light press */
-#define MAGIC 0x574D5031u   /* 'WMP1' */
+#define CH(c)          ((volatile struct ch *)(STATE + 0x60 * (c)))
+#define GL             ((volatile struct gl *)(STATE + 0x180))
+#define SHOULDER_SWING 40          /* analog trigger value that counts as a light press */
+#define MAGIC          0x574D5031u /* 'WMP1' */
 
 static inline u32 tb(void)
 {
@@ -83,8 +83,7 @@ static s32 (*const WPADProbe)(u32, u32 *) = (void *)FN_WPADPROBE;
 static inline int gc_in(u32 c, u32 *h, u32 *l)
 {
     u32 v = R32(SI_INH(c));
-    if ((v & 0x80000000u) || !(v & 0x00800000u))
-        return 0;
+    if ((v & 0x80000000u) || !(v & 0x00800000u)) return 0;
     *h = v;
     *l = R32(SI_INL(c));
     return 1;
@@ -96,7 +95,7 @@ static void gc_poll(void)
     u32 now = tb(), sisr, poll, mask = 0, c;
     s32 busy;
 
-    if (now - GL->poll_tb < 300000u)        /* once per frame is plenty; four wrappers run per frame */
+    if (now - GL->poll_tb < 300000u) /* once per frame is plenty; four wrappers run per frame */
         return;
     GL->poll_tb = now;
 
@@ -126,18 +125,16 @@ static void gc_poll(void)
         } else {
             CH(c)->norep = 0;
         }
-        R32(SI_OUT(c)) = 0x00400300u;       /* poll command */
+        R32(SI_OUT(c)) = 0x00400300u; /* poll command */
     }
-    R32(SI_SR) = (sisr & 0x0F0F0F0Fu) | 0x80000000u;   /* ack errors, latch OUT */
+    R32(SI_SR) = (sisr & 0x0F0F0F0Fu) | 0x80000000u; /* ack errors, latch OUT */
 
     for (c = 0; c < 4; c++) {
         u32 t = types[c];
-        if (!(t & 0x80) && (t & 0x18000000u) == 0x08000000u)
-            mask |= 0x88u >> c;             /* ENn + VBCPYn */
+        if (!(t & 0x80) && (t & 0x18000000u) == 0x08000000u) mask |= 0x88u >> c; /* ENn + VBCPYn */
     }
     poll = R32(SI_POLL) & ~0xFFu;
-    if (!(poll & 0xFF00u))
-        poll |= 0x0100u;
+    if (!(poll & 0xFF00u)) poll |= 0x0100u;
     R32(SI_POLL) = poll | mask;
     /* si:: rewrites SIPOLL from its own shadow on every retrace */
     R32(SI_SHADOW) = (R32(SI_SHADOW) & ~0xFFu) | mask;
@@ -161,25 +158,31 @@ static void gc_poll(void)
 
 #define KS_SIZE 0x84
 struct kstat {
-    u32 hold, trig, release;        /* 00 */
-    float acc[3];                   /* 0C  Wii Remote */
-    float acc_value, acc_speed;     /* 18 */
-    float pos[2];                   /* 20  IR pointer */
+    u32 hold, trig, release;    /* 00 */
+    float acc[3];               /* 0C  Wii Remote */
+    float acc_value, acc_speed; /* 18 */
+    float pos[2];               /* 20  IR pointer */
     u8 pad1[0x5C - 0x28];
-    u8 dev_type, dev_error, dpd_valid, data_format;   /* 5C */
-    float stick[2];                 /* 60  Nunchuk stick */
-    float nacc[3];                  /* 68  Nunchuk acceleration */
-    float nacc_value, nacc_speed;   /* 74 */
+    u8 dev_type, dev_error, dpd_valid, data_format; /* 5C */
+    float stick[2];                                 /* 60  Nunchuk stick */
+    float nacc[3];                                  /* 68  Nunchuk acceleration */
+    float nacc_value, nacc_speed;                   /* 74 */
 };
 
-static float fabs_(float x) { return x < 0 ? -x : x; }
-static float clampf(float x, float lo, float hi) { return x < lo ? lo : x > hi ? hi : x; }
+static float fabs_(float x)
+{
+    return x < 0 ? -x : x;
+}
+static float clampf(float x, float lo, float hi)
+{
+    return x < lo ? lo : x > hi ? hi : x;
+}
 
 /* one hand's acceleration for frame k of a swing: rest + a spike down, then the stop */
 #define SWING_FRAMES 8
-static const float swing_amp[SWING_FRAMES] = { -2.5f, -3.5f, -2.0f, 1.5f, 4.0f, 3.0f, 1.0f, 0.0f };
+static const float swing_amp[SWING_FRAMES] = {-2.5f, -3.5f, -2.0f, 1.5f, 4.0f, 3.0f, 1.0f, 0.0f};
 
-static void hand_acc(float *out, u32 k)    /* k = 0: at rest */
+static void hand_acc(float *out, u32 k) /* k = 0: at rest */
 {
     float a = k ? swing_amp[k - 1] : 0.0f;
     out[0] = 0.0f;
@@ -193,10 +196,10 @@ static u32 gc_buttons(u32 h)
     u32 b = 0;
     if (h & 0x01000000u) b |= WM_A;
     if (h & 0x02000000u) b |= WM_B;
-    if (h & 0x04000000u) b |= WM_ONE;       /* X */
-    if (h & 0x08000000u) b |= WM_TWO;       /* Y */
-    if (h & 0x10000000u) b |= WM_PLUS;      /* Start (pause) */
-    if (h & 0x00100000u) b |= WM_HOME;      /* Z */
+    if (h & 0x04000000u) b |= WM_ONE;  /* X */
+    if (h & 0x08000000u) b |= WM_TWO;  /* Y */
+    if (h & 0x10000000u) b |= WM_PLUS; /* Start (pause) */
+    if (h & 0x00100000u) b |= WM_HOME; /* Z */
     if (h & 0x00080000u) b |= WM_UP;
     if (h & 0x00040000u) b |= WM_DOWN;
     if (h & 0x00020000u) b |= WM_RIGHT;
@@ -210,8 +213,8 @@ static u32 cc_buttons(u32 c)
     u32 b = 0;
     if (c & 0x0010) b |= WM_A;
     if (c & 0x0040) b |= WM_B;
-    if (c & 0x0008) b |= WM_ONE;            /* X */
-    if (c & 0x0020) b |= WM_TWO;            /* Y */
+    if (c & 0x0008) b |= WM_ONE; /* X */
+    if (c & 0x0020) b |= WM_TWO; /* Y */
     if (c & 0x0400) b |= WM_PLUS;
     if (c & 0x1000) b |= WM_MINUS;
     if (c & 0x0800) b |= WM_HOME;
@@ -236,11 +239,12 @@ static float sqrt_(float x)
     float r, i;
     if (x <= 0.0f) return 0.0f;
     r = x > 1.0f ? x * 0.5f : 1.0f;
-    for (i = 0; i < 8; i++) r = 0.5f * (r + x / r);
+    for (i = 0; i < 8; i++)
+        r = 0.5f * (r + x / r);
     return r;
 }
 
-static s32 stick_pct(u32 byte)              /* GameCube stick byte -> -100..100 */
+static s32 stick_pct(u32 byte) /* GameCube stick byte -> -100..100 */
 {
     return (s32)(byte & 0xFF) - 128;
 }
@@ -253,26 +257,26 @@ static void move_pointer(volatile struct ch *s, s32 rx, s32 ry)
 }
 
 /* Rewrite `n` samples of buf as a Wii Remote + Nunchuk driven by the pad / Classic Controller. */
-static void drive(u32 chan, struct kstat *buf, u32 n, u32 src, u32 hold, s32 lx, s32 ly, s32 rx, s32 ry,
-                  u32 swl, u32 swr, u32 real_hold)
+static void drive(u32 chan, struct kstat *buf, u32 n, u32 src, u32 hold, s32 lx, s32 ly, s32 rx, s32 ry, u32 swl,
+                  u32 swr, u32 real_hold)
 {
     volatile struct ch *s = CH(chan);
-    u32 sh[2] = { swl, swr }, i, h, trig, rel;
+    u32 sh[2] = {swl, swr}, i, h, trig, rel;
     float cur[2][3], rest[2][3];
     float px, py, mag;
 
     for (h = 0; h < 2; h++) {
-        if (sh[h] && !s->prev_sh[h])
-            s->swing[h] = 1;
+        if (sh[h] && !s->prev_sh[h]) s->swing[h] = 1;
         s->prev_sh[h] = sh[h];
         hand_acc(cur[h], s->swing[h]);
-        for (i = 0; i < 3; i++) rest[h][i] = s->last[h][i];
+        for (i = 0; i < 3; i++)
+            rest[h][i] = s->last[h][i];
         if (s->swing[h]) {
             s->swing[h]++;
-            if (s->swing[h] > SWING_FRAMES + 1)
-                s->swing[h] = 0;
+            if (s->swing[h] > SWING_FRAMES + 1) s->swing[h] = 0;
         }
-        for (i = 0; i < 3; i++) s->last[h][i] = cur[h][i];
+        for (i = 0; i < 3; i++)
+            s->last[h][i] = cur[h][i];
     }
 
     move_pointer(s, rx, ry);
@@ -290,7 +294,8 @@ static void drive(u32 chan, struct kstat *buf, u32 n, u32 src, u32 hold, s32 lx,
         float t = (float)(n - i) / (float)n;
         u32 j;
         u8 *z = (u8 *)k;
-        for (j = 0; j < KS_SIZE; j++) z[j] = 0;
+        for (j = 0; j < KS_SIZE; j++)
+            z[j] = 0;
         k->hold = hold;
         k->trig = i == 0 ? trig : 0;
         k->release = i == 0 ? rel : 0;
@@ -309,7 +314,7 @@ static void drive(u32 chan, struct kstat *buf, u32 n, u32 src, u32 hold, s32 lx,
         if (i == 0) s->last_mag[0] = mag;
         k->pos[0] = px;
         k->pos[1] = py;
-        k->dev_type = 1;                    /* Nunchuk */
+        k->dev_type = 1; /* Nunchuk */
         k->dev_error = 0;
         k->dpd_valid = 2;
         k->stick[0] = clampf((float)lx * 0.01f, -1.0f, 1.0f);
@@ -327,24 +332,23 @@ s32 hook_kpad(u32 chan, void *buf, u32 n)
     struct kstat *k = (struct kstat *)buf;
     u32 h, l, cnt = n < 3 ? n : 3;
 
-    if (chan > 3)
-        return r;
+    if (chan > 3) return r;
     gc_poll();
     s = CH(chan);
     if (s->magic != MAGIC) {
         u32 *p = (u32 *)s, i;
-        for (i = 0; i < 0x18; i++) p[i] = 0;
-        s->last[0][2] = s->last[1][2] = s->last_mag[0] = s->last_mag[1] = 1.0f;       /* both hands start at rest */
+        for (i = 0; i < 0x18; i++)
+            p[i] = 0;
+        s->last[0][2] = s->last[1][2] = s->last_mag[0] = s->last_mag[1] = 1.0f; /* both hands start at rest */
         s->magic = MAGIC;
     }
-    if (!cnt)
-        return r;
+    if (!cnt) return r;
 
     if ((R32(CFG) & 1) && gc_in(chan, &h, &l)) {
         s->last_h = h;
         s->last_l = l;
-        drive(chan, k, cnt, 1, gc_buttons(h) | gc_shoulder_buttons(h), stick_pct(h >> 8), stick_pct(h), stick_pct(l >> 24), stick_pct(l >> 16),
-              ((l >> 8) & 0xFF) >= SHOULDER_SWING && !(h & 0x00400000u),
+        drive(chan, k, cnt, 1, gc_buttons(h) | gc_shoulder_buttons(h), stick_pct(h >> 8), stick_pct(h),
+              stick_pct(l >> 24), stick_pct(l >> 16), ((l >> 8) & 0xFF) >= SHOULDER_SWING && !(h & 0x00400000u),
               (l & 0xFF) >= SHOULDER_SWING && !(h & 0x00200000u), 0);
         return cnt;
     }
@@ -366,30 +370,33 @@ s32 hook_kpad(u32 chan, void *buf, u32 n)
         volatile u32 *idx = (volatile u32 *)(STATE + 0x1FC);
         volatile float *ring = (volatile float *)(STATE + 0x200);
         u32 i = *idx % 24, j;
-        for (j = 0; j < 3; j++) { ring[i * 10 + j] = k->acc[j]; ring[i * 10 + 5 + j] = k->nacc[j]; }
-        ring[i * 10 + 3] = k->acc_value; ring[i * 10 + 4] = k->acc_speed;
-        ring[i * 10 + 8] = k->nacc_value; ring[i * 10 + 9] = k->nacc_speed;
+        for (j = 0; j < 3; j++) {
+            ring[i * 10 + j] = k->acc[j];
+            ring[i * 10 + 5 + j] = k->nacc[j];
+        }
+        ring[i * 10 + 3] = k->acc_value;
+        ring[i * 10 + 4] = k->acc_speed;
+        ring[i * 10 + 8] = k->nacc_value;
+        ring[i * 10 + 9] = k->nacc_speed;
         *idx = *idx + 1;
     }
 #endif
     return r;
 }
 
-/* the wrapper for every `bl WPADProbe`: a pad (or a Classic Controller) makes the channel look like a Wii Remote with a Nunchuk */
+/* the wrapper for every `bl WPADProbe`: a pad (or a Classic Controller) makes the channel look like a Wii Remote with a
+ * Nunchuk */
 s32 hook_probe(u32 chan, u32 *type)
 {
     s32 r = WPADProbe(chan, type);
     u32 h, l;
 
-    if (chan > 3)
-        return r;
+    if (chan > 3) return r;
     gc_poll();
     if ((R32(CFG) & 1) && gc_in(chan, &h, &l)) {
-        if (type)
-            *type = 1;
+        if (type) *type = 1;
         return 0;
     }
-    if ((R32(CFG) & 2) && r == 0 && type && *type == 2)
-        *type = 1;
+    if ((R32(CFG) & 2) && r == 0 && type && *type == 2) *type = 1;
     return r;
 }
