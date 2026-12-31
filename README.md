@@ -54,7 +54,7 @@ Not verified:
 - Menu / pointer navigation with a pad only, and the HOME Menu actually opening.
 - Real hardware.
 
-Copyright (c) 2026 quatric
+Copyright (c) 2026-2027 quatric
 
 
 ---
